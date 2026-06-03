@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maths Adventure — Stage 4 Revision</title>
+<style>
+  :root{
+    --bg1:#6a5cff; --bg2:#a05cff; --card:#ffffff; --ink:#2b2350;
+    --good:#1fb96e; --good2:#16a35f; --bad:#ff6b6b; --gold:#ffc83d;
+    --shadow:0 10px 30px rgba(40,20,90,.18);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--ink);
+    background:linear-gradient(160deg,var(--bg1),var(--bg2));min-height:100vh;overflow-x:hidden}
+  .wrap{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+  .screen{display:none;animation:pop .35s ease}
+  .screen.active{display:block}
+  @keyframes pop{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  .hero{background:var(--card);border-radius:28px;box-shadow:var(--shadow);padding:34px 26px;text-align:center;margin-top:24px}
+  .hero h1{font-size:2.2rem;margin:.2em 0 .1em;line-height:1.1}
+  .hero .sub{color:#7a72a0;font-size:1.05rem;margin-bottom:22px}
+  .emoji-row{font-size:2rem;letter-spacing:.15em;margin:10px 0 4px}
+  .name-in{width:100%;max-width:340px;font-size:1.15rem;padding:14px 16px;border:3px solid #e7e3fb;border-radius:16px;text-align:center;outline:none;font-family:inherit;color:var(--ink)}
+  .name-in:focus{border-color:var(--bg1)}
+  .btn{border:none;cursor:pointer;font-family:inherit;font-weight:bold;border-radius:18px;padding:16px 26px;font-size:1.15rem;color:#fff;
+    background:linear-gradient(180deg,#ff8a3d,#ff6a00);box-shadow:0 6px 0 #d65600;transition:transform .06s, box-shadow .06s;margin-top:18px}
+  .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #d65600}
+  .btn.green{background:linear-gradient(180deg,#39d98a,#16a35f);box-shadow:0 6px 0 #0c7a45}
+  .btn.green:active{box-shadow:0 2px 0 #0c7a45}
+  .btn.blue{background:linear-gradient(180deg,#5aa9ff,#2b7fff);box-shadow:0 6px 0 #1a5fd0}
+  .btn.blue:active{box-shadow:0 2px 0 #1a5fd0}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;color:#fff;margin:6px 2px 16px}
+  .topbar .hi{font-size:1.15rem;font-weight:bold}
+  .scorechip{background:rgba(255,255,255,.2);border-radius:30px;padding:8px 16px;font-weight:bold;font-size:1.05rem}
+  .map-title{color:#fff;text-align:center;margin:0 0 16px;font-size:1.5rem;text-shadow:0 2px 6px rgba(0,0,0,.15)}
+  .worlds{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:520px){.worlds{grid-template-columns:1fr}}
+  .world{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:18px 16px;cursor:pointer;position:relative;overflow:hidden;transition:transform .1s;border:4px solid transparent}
+  .world:active{transform:scale(.97)}
+  .world .wemoji{font-size:2.2rem}
+  .world .wtitle{font-weight:bold;font-size:1.1rem;margin:6px 0 2px}
+  .world .wdesc{color:#8b83ad;font-size:.86rem;line-height:1.25}
+  .world .wstars{margin-top:10px;font-size:1.1rem;letter-spacing:2px;color:var(--gold)}
+  .world .wstars .empty{color:#e3e0f0}
+  .world .ribbon{position:absolute;top:10px;right:-30px;background:var(--good);color:#fff;font-size:.7rem;font-weight:bold;padding:3px 34px;transform:rotate(45deg)}
+
+  .qhead{display:flex;align-items:center;justify-content:space-between;color:#fff;margin:4px 2px 14px}
+  .backbtn{background:rgba(255,255,255,.2);border:none;color:#fff;font-family:inherit;font-weight:bold;border-radius:14px;padding:9px 16px;cursor:pointer;font-size:.95rem}
+  .progress{height:14px;background:rgba(255,255,255,.25);border-radius:20px;overflow:hidden;margin:0 2px 16px}
+  .progress > div{height:100%;width:0;background:linear-gradient(90deg,#ffe14d,#ffb800);border-radius:20px;transition:width .35s}
+  .qcard{background:var(--card);border-radius:26px;box-shadow:var(--shadow);padding:26px 22px}
+  .qtag{display:inline-block;background:#efeaff;color:#6a5cff;font-weight:bold;border-radius:30px;padding:5px 14px;font-size:.85rem;margin-bottom:14px}
+  .qtext{font-size:1.45rem;font-weight:bold;line-height:1.35;margin:0 0 12px}
+  #qViz{margin:0 0 16px}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:460px){.opts{grid-template-columns:1fr}}
+  .opt{background:#f5f3ff;border:3px solid #e7e3fb;border-radius:18px;padding:16px;font-size:1.25rem;font-weight:bold;cursor:pointer;text-align:center;color:var(--ink);font-family:inherit;transition:transform .06s,border-color .1s,background .1s}
+  .opt:hover{border-color:#c9bdff}
+  .opt:active{transform:scale(.96)}
+  .opt.correct{background:#dcfce9;border-color:var(--good);color:var(--good2)}
+  .opt.wrong{background:#ffe2e2;border-color:var(--bad);color:#d63b3b}
+  .opt.dim{opacity:.45}
+  .inputrow{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+  .num-in{font-size:1.6rem;font-weight:bold;text-align:center;width:160px;padding:14px;border:3px solid #e7e3fb;border-radius:16px;outline:none;font-family:inherit;color:var(--ink)}
+  .num-in:focus{border-color:var(--bg1)}
+  .check{border:none;cursor:pointer;font-family:inherit;font-weight:bold;border-radius:16px;padding:14px 24px;font-size:1.2rem;color:#fff;background:linear-gradient(180deg,#5aa9ff,#2b7fff);box-shadow:0 5px 0 #1a5fd0}
+  .check:active{transform:translateY(3px);box-shadow:0 2px 0 #1a5fd0}
+  .ctrlrow{margin-top:14px;text-align:center}
+  .readbtn{background:#e8f3ff;border:2px solid #9cc9ff;color:#1a5fd0;font-family:inherit;font-weight:bold;border-radius:12px;padding:9px 14px;cursor:pointer;font-size:.92rem;margin:4px}
+  .hintbtn{background:#fff6e0;border:2px solid #ffd866;color:#a9760a;font-family:inherit;font-weight:bold;border-radius:12px;padding:9px 14px;cursor:pointer;font-size:.92rem;margin:4px}
+  .hinttip{margin-top:12px;background:#fff6e0;border-radius:12px;padding:10px 14px;color:#8a6406;font-size:.96rem;text-align:left}
+  .feedback{margin-top:18px;min-height:30px;text-align:center;font-size:1.15rem;font-weight:bold}
+  .feedback .fb-good{color:var(--good2)}
+  .feedback .fb-bad{color:#d63b3b}
+  .explain{margin-top:14px;background:#f5f3ff;border-radius:16px;padding:14px 16px;color:#5a5285;font-size:1rem;font-weight:normal;text-align:left;line-height:1.45}
+  .explain .etitle{display:inline-block;font-weight:bold;color:#6a5cff;margin-bottom:6px;font-size:.9rem;text-transform:uppercase;letter-spacing:.04em}
+  .explain .readbtn{padding:5px 10px;font-size:.82rem;margin-left:8px;vertical-align:middle}
+  .explain b{color:var(--ink)}
+  .nextbtn{margin-top:16px;width:100%}
+
+  .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1;margin:0 2px;position:relative;top:-1px}
+  .frac .n{border-bottom:2.5px solid currentColor;padding:0 5px 2px}
+  .frac .d{padding:2px 5px 0}
+  .viz{display:block;margin:10px auto;max-width:100%;height:auto}
+  .vizrow{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0}
+
+  .result{background:var(--card);border-radius:28px;box-shadow:var(--shadow);padding:32px 26px;text-align:center;margin-top:18px}
+  .bigstars{font-size:3rem;letter-spacing:8px;margin:6px 0 8px;color:var(--gold)}
+  .bigstars .empty{color:#e3e0f0}
+  .result h2{font-size:1.9rem;margin:.2em 0}
+  .result .msg{color:#7a72a0;font-size:1.1rem;margin:6px 0 18px}
+  .result .scoreline{font-size:1.3rem;font-weight:bold;margin-bottom:8px}
+
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+  .conf{position:absolute;width:11px;height:14px;opacity:.95;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:1}}
+
+  .muteline{text-align:center;margin-top:18px}
+  .muteline button{background:none;border:none;color:rgba(255,255,255,.9);font-family:inherit;cursor:pointer;font-size:.95rem;text-decoration:underline;margin:0 8px}
+  .resetlink{display:block;margin:18px auto 0;background:none;border:none;color:rgba(255,255,255,.7);font-family:inherit;cursor:pointer;font-size:.85rem;text-decoration:underline}
+  .credit{text-align:center;color:rgba(255,255,255,.7);font-size:.8rem;margin-top:26px}
+</style>
+</head>
+<body>
+<div id="confetti"></div>
+<div class="wrap">
+
+  <section id="home" class="screen active">
+    <div class="hero">
+      <div class="emoji-row">➕ ✖️ 🟦 🍕 💯</div>
+      <h1>Maths Adventure</h1>
+      <div class="sub">Stage 4 revision quest — beat all the worlds!</div>
+      <input id="nameInput" class="name-in" placeholder="Type your name" maxlength="14" autocomplete="off">
+      <br>
+      <button class="btn" onclick="startGame()">Let's go! 🚀</button>
+    </div>
+    <div class="muteline">
+      <button onclick="toggleSound()" id="muteBtn">🔊 Sound on</button>
+      <button onclick="toggleAutoRead()" id="autoReadBtn">🗣️ Auto-read off</button>
+    </div>
+    <div class="credit">Learn the method, see it drawn, hear it read, then practise what you miss.</div>
+  </section>
+
+  <section id="map" class="screen">
+    <div class="topbar">
+      <span class="hi" id="greet">Hi!</span>
+      <span class="scorechip" id="starChip">⭐ 0 / 0</span>
+    </div>
+    <h2 class="map-title">Choose a world 🗺️</h2>
+    <div class="worlds" id="worldGrid"></div>
+    <div class="muteline" style="margin-top:24px">
+      <button onclick="toggleSound()" id="muteBtn2">🔊 Sound on</button>
+      <button onclick="toggleAutoRead()" id="autoReadBtn2">🗣️ Auto-read off</button>
+    </div>
+    <button class="resetlink" onclick="resetProgress()">Reset progress</button>
+  </section>
+
+  <section id="quiz" class="screen">
+    <div class="qhead">
+      <button class="backbtn" onclick="goMap()">⬅ Map</button>
+      <span id="quizTitle" style="font-weight:bold"></span>
+      <span id="qCount" style="font-weight:bold"></span>
+    </div>
+    <div class="progress"><div id="progBar"></div></div>
+    <div class="qcard">
+      <span class="qtag" id="qTag"></span>
+      <p class="qtext" id="qText"></p>
+      <div id="qViz"></div>
+      <div id="answerArea"></div>
+      <div class="ctrlrow" id="ctrlRow"></div>
+      <div id="hintWrap" style="text-align:center"></div>
+      <div class="feedback" id="feedback"></div>
+      <button class="btn green nextbtn" id="nextBtn" style="display:none" onclick="nextQuestion()">Next ➡</button>
+    </div>
+  </section>
+
+  <section id="result" class="screen">
+    <div class="result">
+      <div class="bigstars" id="resStars"></div>
+      <h2 id="resTitle"></h2>
+      <div class="scoreline" id="resScore"></div>
+      <div class="msg" id="resMsg"></div>
+      <div id="resExtra"></div>
+      <button class="btn green" onclick="goMap()">Back to map 🗺️</button>
+      <br>
+      <button class="btn blue" id="retryBtn" onclick="retryWorld()">Try the whole world again 🔁</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ---------- display helpers (must be defined before WORLDS) ---------- */
+function fr(n,d){return '<span class="frac"><span class="n">'+n+'</span><span class="d">'+d+'</span></span>';}
+function fracBar(n,d,color){
+  const W=220,H=38,seg=W/d;let p='';
+  for(let i=0;i<d;i++)p+='<rect x="'+(i*seg)+'" y="0" width="'+seg+'" height="'+H+'" fill="'+(i<n?(color||'#ff8a3d'):'#f1eeff')+'" stroke="#6a5cff" stroke-width="2"/>';
+  return '<svg class="viz" viewBox="-1 -1 '+(W+2)+' '+(H+2)+'" width="220" role="img">'+p+'</svg>';
+}
+function barRow(n,d,color){return '<div class="vizrow">'+fr(n,d)+fracBar(n,d,color)+'</div>';}
+function rectGrid(cols,rows){
+  const cell=24,lx=24,ty=20;const gw=cols*cell,gh=rows*cell;let r='';
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)
+    r+='<rect x="'+(lx+x*cell)+'" y="'+(ty+y*cell)+'" width="'+cell+'" height="'+cell+'" fill="#bfe3ff" stroke="#2b7fff" stroke-width="1.5"/>';
+  const W=lx+gw+6,H=ty+gh+6,midY=ty+gh/2;
+  const top='<text x="'+(lx+gw/2)+'" y="13" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a5fd0">'+cols+' cm</text>';
+  const side='<text x="11" y="'+midY+'" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a5fd0" transform="rotate(-90 11 '+midY+')">'+rows+' cm</text>';
+  return '<svg class="viz" viewBox="0 0 '+W+' '+H+'" width="'+Math.min(W,300)+'" role="img">'+top+side+r+'</svg>';
+}
+
+/* ---------- question bank (Cambridge Primary Maths Stage 4: Ch 7, 11, 13, 14) ---------- */
+const WORLDS = [
+  {
+    id:'tables', title:'Times Tables', emoji:'⚡', color:'#ffb800', desc:'Warm up your multiplication!',
+    questions:[
+      {type:'input', q:'6 × 7 = ?', answer:42, explain:'6 × 7 means six groups of 7 = <b>42</b>. (7 × 6 gives the same answer!)'},
+      {type:'mc', q:'8 × 4 = ?', options:['28','32','36','24'], answer:1, explain:'8 × 4 = <b>32</b>. Tip: double 8 is 16, double again is 32.'},
+      {type:'input', q:'9 × 6 = ?', answer:54, hint:'10 × 6 = 60, then take away one 6.', explain:'9 × 6 = <b>54</b>. Easy way: 10 × 6 = 60, take away 6 → 54.'},
+      {type:'mc', q:'7 × 7 = ?', options:['42','49','56','47'], answer:1, explain:'7 × 7 = <b>49</b>. A square number worth remembering!'},
+      {type:'input', q:'12 × 3 = ?', answer:36, hint:'Split it: 10 × 3 and 2 × 3.', explain:'12 × 3 = <b>36</b>. Split it: (10 × 3) + (2 × 3) = 30 + 6.'},
+      {type:'mc', q:'8 × 8 = ?', options:['64','56','72','48'], answer:0, explain:'8 × 8 = <b>64</b>.'},
+      {type:'input', q:'9 × 9 = ?', answer:81, hint:'10 × 9 = 90, then take away one 9.', explain:'9 × 9 = <b>81</b>. Tip: 10 × 9 = 90, take away 9 → 81.'},
+      {type:'input', q:'6 × 8 = ?', answer:48, explain:'6 × 8 = <b>48</b>.'}
+    ]
+  },
+  {
+    id:'measure', title:'Measurement', emoji:'📏', color:'#2b7fff', desc:'Units & converting mm, cm, m, km',
+    questions:[
+      {type:'mc', q:'How many millimetres are in 1 cm?', options:['1','10','100','1000'], answer:1, hint:'Think of the small lines on a ruler.', explain:'<b>1 cm = 10 mm</b>. This one is worth memorising — you use it a lot.'},
+      {type:'input', q:'A stamp has a perimeter of 6 cm. How many millimetres is that?', answer:60, hint:'1 cm = 10 mm.', explain:'Each cm is 10 mm, so 6 cm = 6 × 10 = <b>60 mm</b>.'},
+      {type:'input', q:'A theme park has a perimeter of 5 km. How many metres is that?', answer:5000, hint:'1 km = 1000 m.', explain:'1 km = 1000 m, so 5 km = 5 × 1000 = <b>5000 m</b>.'},
+      {type:'input', q:'3 m = ? cm', answer:300, hint:'1 m = 100 cm.', explain:'1 m = 100 cm, so 3 m = 3 × 100 = <b>300 cm</b>.'},
+      {type:'mc', q:'Which unit would you use for the area of a <b>puddle</b>?', options:['mm²','cm²','m²','km²'], answer:1, explain:'A puddle is small and flat — <b>cm²</b> (square centimetres) is the best fit.'},
+      {type:'mc', q:'Which unit would you use for the area of the <b>sea</b>?', options:['mm²','cm²','m²','km²'], answer:3, explain:'The sea is enormous, so we use <b>km²</b> (square kilometres).'},
+      {type:'mc', q:'Which unit would you use for the area of a <b>drop of water</b>?', options:['mm²','cm²','m²','km²'], answer:0, explain:'A drop is tiny, so the tiniest unit fits: <b>mm²</b> (square millimetres).'},
+      {type:'mc', q:'Which unit would you use for the area of a <b>pond</b>?', options:['mm²','cm²','m²','km²'], answer:2, explain:'A pond is a few metres across, so <b>m²</b> (square metres) works well.'}
+    ]
+  },
+  {
+    id:'area', title:'Area & Perimeter', emoji:'🟦', color:'#39d98a', desc:'Squares, rectangles & total area',
+    questions:[
+      {type:'input', q:'A rectangle is 5 cm long and 3 cm wide. What is its <b>perimeter</b> in cm?', answer:16, hint:'Perimeter is the distance all the way around.', explain:'<b>Perimeter</b> = add every side: 5 + 3 + 5 + 3 = <b>16 cm</b>. (Or (5 + 3) × 2.)', viz:rectGrid(5,3)},
+      {type:'input', q:'A rectangle is 5 cm long and 3 cm wide. What is its <b>area</b> in cm²?', answer:15, hint:'Area = length × width.', explain:'<b>Area</b> = length × width = 5 × 3 = <b>15 cm²</b>. Count the squares to check!', viz:rectGrid(5,3)},
+      {type:'mc', q:'What is the area of a 7 cm × 2 cm rectangle?', options:['9 cm²','14 cm²','18 cm²','28 cm²'], answer:1, explain:'Area = 7 × 2 = <b>14 cm²</b>. That\'s 2 rows of 7 squares.', viz:rectGrid(7,2)},
+      {type:'input', q:'A square has sides of 4 cm. What is its perimeter in cm?', answer:16, hint:'A square has 4 equal sides.', explain:'All four sides are equal: 4 + 4 + 4 + 4 = <b>16 cm</b> (or 4 × 4).'},
+      {type:'input', q:'What is the area of a 6 cm × 6 cm square, in cm²?', answer:36, explain:'Area = 6 × 6 = <b>36 cm²</b>.', viz:rectGrid(6,6)},
+      {type:'input', q:'What is the area of a 3 cm × 8 cm rectangle, in cm²?', answer:24, explain:'Area = 3 × 8 = <b>24 cm²</b>.', viz:rectGrid(8,3)},
+      {type:'mc', q:'A hall is 4 m × 3 m and an office is 9 m × 6 m. What is the <b>total</b> floor area?', options:['54 m²','12 m²','66 m²','72 m²'], answer:2, hint:'Find each area, then add them.', explain:'Work out each rectangle, then add: hall = 4 × 3 = 12, office = 9 × 6 = 54. Total = 12 + 54 = <b>66 m²</b>.'},
+      {type:'input', q:'Count the squares to find the area, in cm².', answer:12, qviz:rectGrid(4,3), hint:'Count the rows, then the squares in each row.', explain:'There are 3 rows of 4 squares: 4 × 3 = <b>12 cm²</b>.'}
+    ]
+  },
+  {
+    id:'fractions1', title:'Understanding Fractions', emoji:'🍕', color:'#ff6a00', desc:'Numerator, denominator & size',
+    questions:[
+      {type:'mc', q:'In the fraction '+fr(3,4)+', what is the <b>numerator</b>?', options:['3','4','7','1'], answer:0, hint:'The numerator is on top.', explain:'The <b>numerator</b> is the TOP number — here it\'s <b>3</b>, the parts we have.', viz:barRow(3,4)},
+      {type:'mc', q:'In the fraction '+fr(3,4)+', what is the <b>denominator</b>?', options:['3','4','7','1'], answer:1, hint:'The denominator is on the bottom.', explain:'The <b>denominator</b> is the BOTTOM number — here it\'s <b>4</b>, the total equal parts.', viz:barRow(3,4)},
+      {type:'mc', q:'What fraction of the bar is shaded?', options:[fr(2,5),fr(5,2),fr(2,3),fr(3,5)], answer:0, qviz:fracBar(2,5), explain:'Count the shaded parts: 2 are shaded out of 5 equal parts → '+fr(2,5)+'.'},
+      {type:'mc', q:'What fraction of the bar is shaded?', options:[fr(3,8),fr(8,3),fr(3,5),fr(5,8)], answer:0, qviz:fracBar(3,8), explain:'3 parts are shaded out of 8 equal parts → '+fr(3,8)+'.'},
+      {type:'mc', q:'Which fraction is <b>larger</b>?', options:[fr(1,3),fr(1,6)], answer:0, hint:'Fewer parts means bigger pieces.', explain:'Fewer parts = bigger pieces. A third is bigger than a sixth, so '+fr(1,3)+' is larger.', viz:barRow(1,3)+barRow(1,6)},
+      {type:'mc', q:'Which fraction is the <b>smallest</b>?', options:[fr(1,2),fr(1,3),fr(1,4),fr(1,5)], answer:3, hint:'More parts means smaller pieces.', explain:'The more parts a whole is split into, the smaller each part is. '+fr(1,5)+' has the most parts, so it\'s smallest.'},
+      {type:'mc', q:'How do you say '+fr(3,4)+' in words?', options:['three-quarters','four-thirds','three-fours','a third'], answer:0, explain:fr(3,4)+' is said <b>three-quarters</b> — 3 out of 4 equal parts.', viz:barRow(3,4)},
+      {type:'mc', q:'True or false: the more equal parts a whole is split into, the <b>smaller</b> each part is.', options:['True','False'], answer:0, explain:'<b>True!</b> Sharing the same whole between more people gives everyone a smaller piece.'},
+      {type:'mc', q:'Which is bigger: '+fr(1,2)+' or '+fr(1,4)+'?', options:[fr(1,2),fr(1,4)], answer:0, explain:'A half is bigger than a quarter, so '+fr(1,2)+' is bigger.', viz:barRow(1,2)+barRow(1,4)}
+    ]
+  },
+  {
+    id:'fractions2', title:'Fractions of Amounts', emoji:'💰', color:'#a05cff', desc:'Find a fraction of a number',
+    questions:[
+      {type:'input', q:'What is '+fr(1,2)+' of 30?', answer:15, hint:'Half means divide by 2.', explain:'To find a half, divide by 2: 30 ÷ 2 = <b>15</b>.'},
+      {type:'input', q:'What is '+fr(1,3)+' of $12?', answer:4, hint:'A third means divide by 3.', explain:'To find a third, divide by 3: 12 ÷ 3 = <b>$4</b>.'},
+      {type:'input', q:'What is '+fr(1,4)+' of 100?', answer:25, hint:'A quarter means divide by 4.', explain:'To find a quarter, divide by 4: 100 ÷ 4 = <b>25</b>.'},
+      {type:'input', q:'What is '+fr(1,5)+' of 45?', answer:9, hint:'A fifth means divide by 5.', explain:'To find a fifth, divide by 5: 45 ÷ 5 = <b>9</b>.'},
+      {type:'input', q:'What is '+fr(1,3)+' of 90?', answer:30, explain:'90 ÷ 3 = <b>30</b>.'},
+      {type:'input', q:'What is '+fr(1,4)+' of 48?', answer:12, explain:'48 ÷ 4 = <b>12</b>.'},
+      {type:'input', q:'What is '+fr(1,2)+' of 350?', answer:175, hint:'Halve it.', explain:'Half of 350: 350 ÷ 2 = <b>175</b>.'}
+    ]
+  },
+  {
+    id:'equiv', title:'Equivalent Fractions', emoji:'⚖️', color:'#00b8c4', desc:'Equal, compare & order',
+    questions:[
+      {type:'mc', q:fr(1,2)+' is the same as which fraction?', options:[fr(2,8),fr(4,8),fr(1,8),fr(3,8)], answer:1, hint:'Multiply top and bottom by the same number.', explain:'Multiply top and bottom by 4: '+fr(1,2)+' = '+fr(4,8)+'. They cover the same amount.', viz:barRow(1,2)+barRow(4,8)},
+      {type:'mc', q:fr(3,4)+' is the same as which fraction?', options:[fr(6,8),fr(3,8),fr(4,8),fr(7,8)], answer:0, hint:'Multiply top and bottom by 2.', explain:'Multiply top and bottom by 2: '+fr(3,4)+' = '+fr(6,8)+'.', viz:barRow(3,4)+barRow(6,8)},
+      {type:'mc', q:'Is '+fr(3,6)+' equal to '+fr(1,2)+'?', options:['Yes','No'], answer:0, explain:'<b>Yes</b> — 3 out of 6 is exactly half, so '+fr(3,6)+' = '+fr(1,2)+'.'},
+      {type:'mc', q:'Raphael says '+fr(3,8)+' is bigger than '+fr(3,4)+' because 8 &gt; 4. Is he right?', options:['Yes','No'], answer:1, hint:'A bigger bottom number means smaller pieces.', explain:'<b>No.</b> A bigger denominator makes smaller pieces. With the same top number, '+fr(3,4)+' is actually bigger.'},
+      {type:'mc', q:fr(4,16)+' is the same as which fraction?', options:[fr(1,2),fr(1,4),fr(1,8),fr(1,3)], answer:1, hint:'Divide top and bottom by 4.', explain:'Divide top and bottom by 4: '+fr(4,16)+' = '+fr(1,4)+'.'},
+      {type:'mc', q:'Which is the <b>biggest</b> fraction?', options:[fr(3,8),fr(3,12),fr(3,4),fr(3,6)], answer:2, hint:'Same top number — which has the fewest parts?', explain:'All have the same top number (3). The smallest bottom number gives the biggest pieces → '+fr(3,4)+'.'}
+    ]
+  },
+  {
+    id:'percent', title:'Percentages', emoji:'💯', color:'#ff3d77', desc:'Parts in every hundred',
+    questions:[
+      {type:'mc', q:'A percentage is the number of parts in every ____.', options:['ten','hundred','thousand','fifty'], answer:1, explain:'<b>Per cent</b> means "out of 100". So a percentage counts parts in every hundred.'},
+      {type:'input', q:'10% means 10 out of how many?', answer:100, explain:'10% = 10 out of <b>100</b>.'},
+      {type:'input', q:'What is 50% of 100?', answer:50, hint:'50% is the same as a half.', explain:'50% means half, and half of 100 is <b>50</b>.'},
+      {type:'mc', q:'25% is the same as which fraction?', options:[fr(25,100),fr(1,25),fr(100,25),fr(25,10)], answer:0, hint:'Percent means out of 100.', explain:'25% = 25 out of 100 = '+fr(25,100)+' (which also simplifies to '+fr(1,4)+').'},
+      {type:'input', q:'What is 100% of 7?', answer:7, hint:'100% means all of it.', explain:'100% means the whole amount — all <b>7</b>.'}
+    ]
+  },
+  {
+    id:'addsub', title:'Add & Subtract', emoji:'🧮', color:'#5a4dff', desc:'Big numbers, efficient methods',
+    questions:[
+      {type:'input', q:'Find the sum of 456 and 789.', answer:1245, hint:'Line up hundreds, tens and ones, then add.', explain:'"Sum" means add: 456 + 789 = <b>1245</b>.'},
+      {type:'input', q:'What is the total of 763 and 869?', answer:1632, explain:'"Total" means add: 763 + 869 = <b>1632</b>.'},
+      {type:'input', q:'Subtract 456 from 789.', answer:333, hint:'789 − 456.', explain:'"Subtract 456 from 789" means 789 − 456 = <b>333</b>.'},
+      {type:'input', q:'906 minus 858 = ?', answer:48, explain:'906 − 858 = <b>48</b>.'},
+      {type:'input', q:'What is the difference between 678 and 923?', answer:245, hint:'Take the smaller from the bigger.', explain:'"Difference" means bigger − smaller: 923 − 678 = <b>245</b>.'},
+      {type:'input', q:'457 + ? = 713', answer:256, hint:'Work backwards with subtraction.', explain:'To find the missing part, subtract: 713 − 457 = <b>256</b>.'},
+      {type:'input', q:'Subtract 255 from 600.', answer:345, explain:'600 − 255 = <b>345</b>.'}
+    ]
+  },
+  {
+    id:'fracadd', title:'Adding Fractions', emoji:'🧩', color:'#e8590c', desc:'Same denominator (Unit 13.2)',
+    questions:[
+      {type:'mc', q:fr(7,10)+' + '+fr(3,10)+' = ?', options:[fr(10,20),fr(10,10),fr(4,10),fr(21,10)], answer:1, hint:'Same bottom number — just add the tops.', explain:'The bottom numbers match, so add the tops: 7 + 3 = 10. That gives '+fr(10,10)+', which is <b>1 whole</b>!', viz:barRow(10,10)},
+      {type:'mc', q:fr(4,5)+' − '+fr(1,5)+' = ?', options:[fr(3,5),fr(4,5),fr(5,5),fr(3,10)], answer:0, hint:'Keep the bottom, subtract the tops.', explain:'Same bottom number, so subtract the tops: 4 − 1 = 3 → '+fr(3,5)+'.', viz:barRow(3,5)},
+      {type:'mc', q:fr(6,7)+' − '+fr(3,7)+' = ?', options:[fr(3,7),fr(9,7),fr(9,14),fr(3,14)], answer:0, explain:'6 − 3 = 3, keep the 7 → '+fr(3,7)+'. Never add the bottom numbers!', viz:barRow(3,7)},
+      {type:'mc', q:fr(5,9)+' + '+fr(5,9)+' = ?', options:[fr(10,18),fr(10,9),fr(25,9),fr(5,9)], answer:1, hint:'Add the tops, keep the bottom.', explain:'5 + 5 = 10, keep the 9 → '+fr(10,9)+'. The top is bigger than the bottom, so it\'s an <b>improper fraction</b> (more than 1 whole).'},
+      {type:'mc', q:'A chef serves '+fr(1,6)+' of a pie. What fraction is left?', options:[fr(5,6),fr(1,6),fr(6,6),fr(5,5)], answer:0, hint:'A whole pie is '+fr(6,6)+'.', explain:'A whole pie is '+fr(6,6)+'. Take away '+fr(1,6)+': 6 − 1 = 5 → '+fr(5,6)+' left.', viz:barRow(5,6)},
+      {type:'mc', q:fr(3,4)+' + ? = 1 whole', options:[fr(1,4),fr(1,2),fr(3,4),fr(4,4)], answer:0, hint:'A whole is '+fr(4,4)+'.', explain:'A whole is '+fr(4,4)+'. We already have '+fr(3,4)+', so we need 1 more quarter → '+fr(1,4)+'.'},
+      {type:'mc', q:'1 − '+fr(2,5)+' = ?', options:[fr(3,5),fr(2,5),fr(1,5),fr(3,3)], answer:0, hint:'Write 1 as '+fr(5,5)+' first.', explain:'Write the whole as '+fr(5,5)+', then subtract: 5 − 2 = 3 → '+fr(3,5)+'.', viz:barRow(3,5)}
+    ]
+  }
+];
+
+/* ---------- state ---------- */
+let player='', soundOn=true, autoRead=false;
+let stars={};
+let cur=null, qIndex=0, correctCount=0, answered=false;
+let missed=[];
+let curHint='';
+const TTS = ('speechSynthesis' in window);
+
+/* ---------- persistence ---------- */
+const SAVE_KEY='mathsAdventureV2';
+function saveProgress(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({stars:stars,name:player,autoRead:autoRead}));}catch(e){}}
+function loadProgress(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY));if(d){stars=d.stars||{};autoRead=!!d.autoRead;if(d.name){const n=document.getElementById('nameInput');if(n)n.value=d.name;}}}catch(e){}refreshAutoReadBtn();}
+function resetProgress(){
+  if(!confirm('Start fresh? This clears all your stars.'))return;
+  stars={};try{localStorage.removeItem(SAVE_KEY);}catch(e){}
+  buildMap();
+}
+
+/* ---------- text-to-speech (read aloud) ---------- */
+function toSpeech(html){
+  let t=String(html).replace(/<span class="frac"><span class="n">([^<]+)<\/span><span class="d">([^<]+)<\/span><\/span>/g,' $1 over $2 ');
+  t=t.replace(/<[^>]+>/g,' ');
+  t=t.replace(/&gt;/g,' greater than ').replace(/&lt;/g,' less than ').replace(/&amp;/g,' and ');
+  t=t.replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/−/g,' minus ')
+     .replace(/\+/g,' plus ').replace(/=/g,' equals ').replace(/²/g,' squared ').replace(/%/g,' percent ').replace(/\$/g,'');
+  return t.replace(/\s+/g,' ').trim();
+}
+function speak(html){
+  if(!TTS)return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(toSpeech(html));
+  u.rate=0.92;u.pitch=1.05;u.lang='en-GB';
+  window.speechSynthesis.speak(u);
+}
+function speakQuestion(){speak(cur.questions[qIndex].q);}
+function speakExplain(){const q=cur.questions[qIndex];speak((q.explain||'')+'');}
+function toggleAutoRead(){autoRead=!autoRead;refreshAutoReadBtn();saveProgress();}
+function refreshAutoReadBtn(){
+  const t=autoRead?'🗣️ Auto-read on':'🗣️ Auto-read off';
+  ['autoReadBtn','autoReadBtn2'].forEach(id=>{const e=document.getElementById(id);if(e){e.textContent=t;e.style.display=TTS?'':'none';}});
+}
+
+/* ---------- sound effects ---------- */
+let actx=null;
+function beep(freq,dur,type){if(!soundOn)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=type||'sine';o.frequency.value=freq;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.12,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+dur);o.start();o.stop(actx.currentTime+dur);}catch(e){}}
+function goodSound(){beep(660,.12);setTimeout(()=>beep(880,.18),110);}
+function badSound(){beep(200,.22,'triangle');}
+function winSound(){beep(523,.12);setTimeout(()=>beep(659,.12),120);setTimeout(()=>beep(784,.12),240);setTimeout(()=>beep(1047,.25),360);}
+function toggleSound(){soundOn=!soundOn;const t=(soundOn?'🔊 Sound on':'🔇 Sound off');['muteBtn','muteBtn2'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=t;});}
+
+/* ---------- navigation ---------- */
+function show(id){if(TTS)window.speechSynthesis.cancel();document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function startGame(){
+  const n=document.getElementById('nameInput').value.trim();
+  player=n||'Explorer';
+  document.getElementById('greet').textContent='Hi '+player+'! 👋';
+  saveProgress();buildMap();show('map');
+}
+function buildMap(){
+  const grid=document.getElementById('worldGrid');grid.innerHTML='';
+  let total=0,max=WORLDS.length*3;
+  WORLDS.forEach((w,i)=>{
+    const s=stars[w.id]||0;total+=s;
+    const div=document.createElement('div');div.className='world';div.style.borderColor=w.color;
+    let starHtml='';for(let k=0;k<3;k++)starHtml+=(k<s)?'★':'<span class="empty">★</span>';
+    div.innerHTML=(s===3?'<div class="ribbon">DONE</div>':'')+
+      '<div class="wemoji">'+w.emoji+'</div><div class="wtitle">'+w.title+'</div>'+
+      '<div class="wdesc">'+w.desc+'</div><div class="wstars">'+starHtml+'</div>';
+    div.onclick=()=>openWorld(i);grid.appendChild(div);
+  });
+  document.getElementById('starChip').textContent='⭐ '+total+' / '+max;
+  refreshAutoReadBtn();
+}
+function goMap(){buildMap();show('map');}
+
+/* ---------- quiz flow ---------- */
+function openWorld(i){cur=WORLDS[i];qIndex=0;correctCount=0;missed=[];document.getElementById('quizTitle').textContent=cur.emoji+' '+cur.title;renderQuestion();show('quiz');}
+function retryWorld(){qIndex=0;correctCount=0;missed=[];renderQuestion();show('quiz');}
+function practiceMissed(){cur={title:'Practice',emoji:'🎯',isPractice:true,questions:missed.slice()};qIndex=0;correctCount=0;missed=[];document.getElementById('quizTitle').textContent='🎯 Practice';renderQuestion();show('quiz');}
+
+function renderQuestion(){
+  answered=false;
+  const q=cur.questions[qIndex];curHint=q.hint||'';
+  document.getElementById('qTag').textContent=cur.title;
+  document.getElementById('qText').innerHTML=q.q;
+  document.getElementById('qViz').innerHTML=q.qviz||'';
+  document.getElementById('qCount').textContent=(qIndex+1)+'/'+cur.questions.length;
+  document.getElementById('progBar').style.width=((qIndex)/cur.questions.length*100)+'%';
+  document.getElementById('feedback').innerHTML='';
+  document.getElementById('hintWrap').innerHTML='';
+  document.getElementById('ctrlRow').innerHTML='';
+  document.getElementById('nextBtn').style.display='none';
+  const area=document.getElementById('answerArea');area.innerHTML='';
+
+  if(q.type==='mc'){
+    const opts=document.createElement('div');opts.className='opts';
+    q.options.forEach((o,idx)=>{const b=document.createElement('button');b.className='opt';b.innerHTML=o;b.onclick=()=>answerMC(idx,b);opts.appendChild(b);});
+    area.appendChild(opts);
+  }else{
+    const row=document.createElement('div');row.className='inputrow';
+    const inp=document.createElement('input');inp.className='num-in';inp.type='number';inp.id='numIn';inp.setAttribute('inputmode','numeric');inp.placeholder='?';
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter')answerInput();});
+    const btn=document.createElement('button');btn.className='check';btn.textContent='Check ✓';btn.onclick=answerInput;
+    row.appendChild(inp);row.appendChild(btn);area.appendChild(row);
+    if(!autoRead)setTimeout(()=>inp.focus(),100);
+  }
+  const ctrl=document.getElementById('ctrlRow');
+  if(TTS){const rb=document.createElement('button');rb.className='readbtn';rb.textContent='🔊 Read question';rb.onclick=speakQuestion;ctrl.appendChild(rb);}
+  if(curHint){
+    const hb=document.createElement('button');hb.className='hintbtn';hb.textContent='💡 Show me how';
+    hb.onclick=()=>{document.getElementById('hintWrap').innerHTML='<div class="hinttip">💡 '+curHint+'</div>';hb.style.display='none';if(autoRead)speak(curHint);};
+    ctrl.appendChild(hb);
+  }
+  if(autoRead)setTimeout(speakQuestion,250);
+}
+function explainBlock(q){
+  if(!q.explain&&!q.viz)return '';
+  const readBtn=TTS?'<button class="readbtn" onclick="speakExplain()">🔊 Read</button>':'';
+  return '<div class="explain"><span class="etitle">How it works</span>'+readBtn+(q.viz||'')+'<div>'+(q.explain||'')+'</div></div>';
+}
+function leadGood(){correctCount++;goodSound();const m=['Awesome! 🎉','Brilliant! 🌟','Yes! 💪','Nailed it! ✨','Spot on! 👏','Superstar! ⭐'];return '<span class="fb-good">'+m[Math.floor(Math.random()*m.length)]+'</span>';}
+function leadBad(ans){badSound();if(!missed.includes(cur.questions[qIndex]))missed.push(cur.questions[qIndex]);return '<span class="fb-bad">Not quite — the answer is '+ans+'.</span>';}
+function finishAnswer(){
+  answered=true;
+  document.getElementById('progBar').style.width=((qIndex+1)/cur.questions.length*100)+'%';
+  const nb=document.getElementById('nextBtn');
+  nb.textContent=(qIndex+1<cur.questions.length)?'Next ➡':'See my results ⭐';
+  nb.style.display='block';
+  if(autoRead)setTimeout(speakExplain,300);
+}
+function answerMC(idx,btn){
+  if(answered)return;const q=cur.questions[qIndex];
+  const all=btn.parentNode.querySelectorAll('.opt');all.forEach(b=>b.style.pointerEvents='none');
+  let lead;
+  if(idx===q.answer){btn.classList.add('correct');lead=leadGood();}
+  else{btn.classList.add('wrong');all[q.answer].classList.add('correct');all.forEach((b,i)=>{if(i!==idx&&i!==q.answer)b.classList.add('dim');});lead=leadBad(q.options[q.answer]);}
+  document.getElementById('feedback').innerHTML=lead+explainBlock(q);
+  finishAnswer();
+}
+function answerInput(){
+  if(answered)return;const q=cur.questions[qIndex];const inp=document.getElementById('numIn');
+  if(inp.value==='')  {inp.focus();return;}
+  const val=parseFloat(inp.value);inp.disabled=true;let lead;
+  if(val===q.answer){inp.style.borderColor='var(--good)';inp.style.background='#dcfce9';lead=leadGood();}
+  else{inp.style.borderColor='var(--bad)';inp.style.background='#ffe2e2';lead=leadBad(q.answer);}
+  document.getElementById('feedback').innerHTML=lead+explainBlock(q);
+  finishAnswer();
+}
+function nextQuestion(){qIndex++;if(qIndex<cur.questions.length)renderQuestion();else showResult();}
+
+/* ---------- result ---------- */
+function showResult(){
+  const total=cur.questions.length,pct=correctCount/total;
+  let s=(pct>=1)?3:(pct>=0.6)?2:1;if(correctCount===0)s=0;
+  if(!cur.isPractice){if((stars[cur.id]||0)<s)stars[cur.id]=s;saveProgress();}
+
+  let starHtml='';for(let k=0;k<3;k++)starHtml+=(k<s)?'★':'<span class="empty">★</span>';
+  document.getElementById('resStars').innerHTML=starHtml;
+  document.getElementById('resScore').textContent='You got '+correctCount+' out of '+total+' right!';
+
+  let title,msg;
+  if(s===3){title=cur.isPractice?'All fixed! 🎯':'Perfect! 🏆';msg=cur.isPractice?'You got every practice question right. Great fixing, '+player+'!':'You mastered '+cur.title+'. Amazing, '+player+'!';winSound();launchConfetti();}
+  else if(s===2){title='Great job! 🌟';msg='So close to perfect — practise the tricky ones below!';goodSound();}
+  else{title='Good try! 💪';msg='Mistakes help us learn. Practise the tricky ones below!';}
+  document.getElementById('resTitle').textContent=title;
+  document.getElementById('resMsg').textContent=msg;
+
+  const extra=document.getElementById('resExtra');extra.innerHTML='';
+  if(missed.length>0){
+    const b=document.createElement('button');b.className='btn';b.textContent='🎯 Practise what you missed ('+missed.length+')';
+    b.onclick=practiceMissed;extra.appendChild(b);extra.appendChild(document.createElement('br'));
+  }
+  document.getElementById('retryBtn').textContent=cur.isPractice?'Practise again 🔁':'Try the whole world again 🔁';
+  show('result');
+}
+
+/* ---------- confetti ---------- */
+function launchConfetti(){
+  const c=document.getElementById('confetti');const colors=['#ffc83d','#ff6a00','#39d98a','#2b7fff','#ff3d77','#a05cff'];
+  for(let i=0;i<90;i++){const p=document.createElement('div');p.className='conf';p.style.left=Math.random()*100+'vw';p.style.top=(-10-Math.random()*20)+'vh';p.style.background=colors[i%colors.length];p.style.animationDuration=(2+Math.random()*2)+'s';p.style.animationDelay=(Math.random()*0.6)+'s';p.style.transform='rotate('+(Math.random()*360)+'deg)';c.appendChild(p);setTimeout(()=>p.remove(),4200);}
+}
+
+/* ---------- init ---------- */
+document.getElementById('nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')startGame();});
+loadProgress();
+refreshAutoReadBtn();
+</script>
+</body>
+</html>
